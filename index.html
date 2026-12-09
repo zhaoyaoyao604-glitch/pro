@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Founders Search Advisors</title>
+    <meta name="theme-color" content="#dbe5f3" />
+    <meta
+      name="description"
+      content="Supporting founders, building the next revolutionary science and technology."
+    />
+    <meta property="og:title" content="Founders Search Advisors" />
+    <meta
+      property="og:description"
+      content="Supporting founders, building the next revolutionary science and technology."
+    />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
+    <link
+      rel="preload"
+      href="assets/fonts/manrope-regular.ttf"
+      as="font"
+      type="font/ttf"
+      crossorigin
+    />
+    <link rel="stylesheet" href="css/style.css" />
+    <!-- 与 pro 主页面使用同一版本的 Three.js -->
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <!-- ░░ Preloader ░░ -->
+    <div class="loader" id="loader">
+      <div class="loader__ring">
+        <svg viewBox="0 0 140 140" aria-hidden="true">
+          <circle class="loader__track" cx="70" cy="70" r="69" />
+          <circle class="loader__bar" id="loaderBar" cx="70" cy="70" r="69" />
+        </svg>
+        <span class="loader__pct" id="loaderPct">0%</span>
+      </div>
+      <p class="loader__label">Loading...</p>
+    </div>
+
+    <!-- ░░ Fixed sky / WebGL scene ░░ -->
+    <div class="sky" aria-hidden="true"></div>
+    <canvas id="atmosphere" class="atmosphere" aria-hidden="true"></canvas>
+    <div class="aura" aria-hidden="true">
+      <span class="aura__arc"></span>
+    </div>
+    <span class="orb" aria-hidden="true"></span>
+    <div class="halo" id="halo" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+    <!-- 自定义光标球：固定尺寸与高光，全程一致 -->
+    <span class="cursor-orb" id="cursorOrb" aria-hidden="true"></span>
+
+    <!-- ░░ Brand mark ░░ -->
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="Founders Search Advisors — back to top">
+        <span>Founders</span>
+        <span>Search</span>
+        <span>Advisors<sup>TM</sup></span>
+      </a>
+    </header>
+
+    <nav class="sitenav" aria-label="Sections">
+      <details>
+        <summary>Menu</summary>
+        <ul>
+          <li><a href="#services">Services</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="#stats">Resources</a></li>
+          <li><a href="#contact">Join</a></li>
+        </ul>
+      </details>
+    </nav>
+
+    <main id="top">
+      <!-- ░░ Hero ░░ -->
+      <section class="hero" id="hero">
+        <h1 class="hero__title" aria-label="Founders Search Advisors">
+          <span class="mask"><span class="line">Founders</span></span>
+          <span class="mask mask--2"><span class="line">Search</span></span>
+          <span class="mask mask--3"
+            ><span class="line">Advisors<i class="dot"></i></span
+          ></span>
+        </h1>
+
+        <div class="hero__foot">
+          <p class="hero__lede">
+            <i class="dot" aria-hidden="true"></i>Supporting founders, building
+            the next revolutionary science and technology.
+          </p>
+          <div class="hero__actions">
+            <a class="btn btn--dark" href="#contact">
+              <span>Get in Touch</span>
+              <img src="assets/img/arrow-up-white.svg" alt="" />
+            </a>
+            <a class="btn btn--ghost" href="#about" data-scroll>
+              <span>Learn More</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ░░ Intro: executive search ░░ -->
+      <section class="intro" id="about">
+        <div class="intro__sticky">
+          <div class="intro__head">
+            <h2 class="h2">
+              <span class="mask" data-reveal
+                ><span class="line">Executive Search</span></span
+              >
+              <span class="mask" data-reveal
+                ><span class="line">for Startups<i class="dot"></i></span
+              ></span>
+            </h2>
+            <p class="intro__copy" data-reveal>
+              Founders Search was built with the Founder in mind. We specialize
+              exclusively in early-stage organizations. As a team of experienced
+              professionals from the world of headhunting, venture capital and
+              across multiple industries, we leverage our deep understanding of
+              the unique challenges and opportunities startups face.
+            </p>
+          </div>
+
+          <ul class="disciplines" id="disciplines" aria-label="Focus areas">
+            <li>Biotech</li>
+            <li>Healthcare</li>
+            <li>Technology</li>
+            <li>Fintech</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ░░ What we offer ░░ -->
+      <section class="offer" id="services">
+        <div class="offer__sticky">
+          <div class="offer__head">
+            <h2 class="h2">
+              <span class="mask" data-reveal><span class="line">What We</span></span>
+              <span class="mask" data-reveal
+                ><span class="line">Offer<i class="dot"></i></span
+              ></span>
+            </h2>
+            <div class="offer__aside" data-reveal>
+              <p>
+                At Founders Search we specialise in connecting early stage
+                sciences and technology start ups with Top Tier Talent. Our
+                Innovative Approach combines traditional headhunting with cutting
+                edge technology.
+              </p>
+              <div class="offer__actions">
+                <a class="btn btn--dark" href="#contact">
+                  <span>Get in Touch</span>
+                  <img src="assets/img/arrow-up-white.svg" alt="" />
+                </a>
+                <a class="link-quiet" href="#services">View Services</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="deck" aria-label="Services">
+            <article class="card">
+              <img class="card__tag" src="assets/img/service-01.png" alt="Service 01" />
+              <h3 class="card__title">Executive<br />Search</h3>
+              <p class="card__text">
+                Permanent searches for founders, leadership teams and the
+                critical technical roles that shape an early-stage company.
+              </p>
+            </article>
+            <article class="card">
+              <img class="card__tag" src="assets/img/service-02.png" alt="Service 02" />
+              <h3 class="card__title">Interim<br />Talent</h3>
+              <p class="card__text">
+                Fractional and interim operators who bridge the gap while you
+                scale — placed in weeks, not quarters.
+              </p>
+            </article>
+            <article class="card">
+              <img class="card__tag" src="assets/img/service-03.png" alt="Service 03" />
+              <h3 class="card__title">Talent<br />Intelligence</h3>
+              <p class="card__text">
+                Market maps, compensation benchmarks and pipeline insight so you
+                can hire with conviction.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ░░ Difference ░░ -->
+      <section class="diff" id="difference">
+        <div class="diff__sticky">
+          <div class="diff__title">
+            <h2 class="h2">
+              <span class="mask" data-reveal
+                ><span class="line">We Are Built</span></span
+              >
+              <span class="mask" data-reveal
+                ><span class="line">Different<i class="dot"></i></span
+              ></span>
+            </h2>
+          </div>
+
+          <div class="diff__viewport">
+            <div class="diff__list" id="diffList">
+              <article class="diff__item">
+                <span class="diff__num">01</span>
+                <div>
+                  <h3 class="h3">Why Founders<br />Choose Us</h3>
+                  <p>
+                    We know the startup grind because we’ve lived it. We bring
+                    real startup experience, deep networks, and a model that
+                    works with your stage and budget.
+                  </p>
+                </div>
+              </article>
+              <article class="diff__item">
+                <span class="diff__num">02</span>
+                <div>
+                  <h3 class="h3">What Makes<br />Us Different</h3>
+                  <p>
+                    We are more than recruiters - we are partners. Our approach
+                    blends classic headhunting with proprietary tools and deep
+                    biotech + tech networks. We offer flexible pricing, often
+                    accepting equity to reduce upfront cost and align on success.
+                  </p>
+                </div>
+              </article>
+              <article class="diff__item">
+                <span class="diff__num">03</span>
+                <div>
+                  <h3 class="h3">Reinventing<br />Executive Search</h3>
+                  <p>
+                    Traditional search is too slow, expensive, and outdated for
+                    startups. We use smart tools, lean methods, and deep networks
+                    to move faster. Our model reduces cost—and we often take
+                    equity to align on success.
+                  </p>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ░░ Founding team ░░ -->
+      <section class="team" id="team">
+        <div class="team__head">
+          <h2 class="h2">
+            <span class="mask" data-reveal
+              ><span class="line">Founding</span></span
+            >
+            <span class="mask" data-reveal
+              ><span class="line">Team<i class="dot"></i></span></span
+            >
+          </h2>
+          <p class="team__copy" data-reveal>
+            Our team is made up of professionals from venture capital, executive
+            search and industry. We are dedicated to helping change the world for
+            the good.
+          </p>
+        </div>
+
+        <div class="team__grid">
+          <article class="person" tabindex="0">
+            <div class="person__photo">
+              <img src="assets/img/garri.webp" alt="Garri Zmudze" loading="lazy" />
+            </div>
+            <div class="person__bar">
+              <h3 class="person__name">Garri<br />Zmudze</h3>
+              <img
+                class="person__arrow"
+                src="assets/img/arrow-up-dark.svg"
+                alt=""
+                aria-hidden="true"
+              />
+            </div>
+            <p class="person__bio">
+              Garri is a distinguished authority in transformative technologies.
+              He is a co-founding partner of LongeVC, a venture capital firm that
+              backs early-stage biotech and longevity-driven founders who are
+              making a significant impact globally. As well as an investor in
+              technology &amp; crypto.
+            </p>
+          </article>
+
+          <article class="person" tabindex="0">
+            <div class="person__photo">
+              <img src="assets/img/matthew.webp" alt="Matthew Toner" loading="lazy" />
+            </div>
+            <div class="person__bar">
+              <h3 class="person__name">Matthew<br />Toner</h3>
+              <img
+                class="person__arrow"
+                src="assets/img/arrow-up-dark.svg"
+                alt=""
+                aria-hidden="true"
+              />
+            </div>
+            <p class="person__bio">
+              Matt has 17 years of building early-stage biotech companies. He is
+              a venture partner with LongeVC an early-stage biotech venture fund.
+              He was also the CEO of LifeSci Search, an executive search firm
+              focused exclusively on early-stage biotech, as well as a Managing
+              Director of LifeSci Partners, a life sciences focused investment
+              and advisory firm.
+            </p>
+          </article>
+
+          <article class="person" tabindex="0">
+            <div class="person__photo">
+              <img src="assets/img/andy.webp" alt="Andy Cronin" loading="lazy" />
+            </div>
+            <div class="person__bar">
+              <h3 class="person__name">Andy<br />Cronin</h3>
+              <img
+                class="person__arrow"
+                src="assets/img/arrow-up-dark.svg"
+                alt=""
+                aria-hidden="true"
+              />
+            </div>
+            <p class="person__bio">
+              Andy has over a decade of executive search experience working with
+              some of the leading financial technology firms and quant-based
+              funds in the world. He also has extensive experience building
+              early-stage companies at the intersection of technology and
+              healthcare. He was also a founder of LifeSci Search and a Managing
+              Director at LifeSci Partners.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ░░ Testimonial ░░ -->
+      <section class="quote" aria-label="Client testimonial">
+        <p class="quote__text" id="quoteText">
+          “Working with Founder Search was a game-changer for us. We needed
+          someone who not only had the right skills but also understood the pace
+          and mindset of an early-stage startup. The entire process was fast,
+          collaborative, and surprisingly enjoyable. It felt like we had a true
+          partner in the search.”
+        </p>
+        <p class="quote__author">— John Mayer, CEO at IBM</p>
+      </section>
+
+      <!-- ░░ Proven success ░░ -->
+      <section class="stats" id="stats">
+        <h2 class="h2 stats__title" data-reveal>Proven Success<i class="dot"></i></h2>
+        <ul class="stats__grid">
+          <li>
+            <span class="stats__num" data-count="10" data-suffix="x">0x</span>
+            <span class="stats__label">Faster Hires</span>
+          </li>
+          <li>
+            <span class="stats__num" data-count="90" data-suffix="%">0%</span>
+            <span class="stats__label">Client Satisfaction</span>
+          </li>
+          <li>
+            <span class="stats__num" data-count="7.5" data-decimals="1" data-suffix="k"
+              >0k</span
+            >
+            <span class="stats__label">Headhunted Talent</span>
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <!-- ░░ Contact + footer: 小窗口放大 → 球升起 → 文字浮现 ░░ -->
+    <section class="scene" id="contact">
+      <div class="scene__stage">
+        <div class="scene__world" id="sceneWorld">
+          <div class="scene__sky" aria-hidden="true">
+        <svg class="scene__land" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#a2c2db" />
+              <stop offset="34%" stop-color="#c6dcec" />
+              <stop offset="58%" stop-color="#e7eff5" />
+              <stop offset="100%" stop-color="#fbf6ef" />
+            </linearGradient>
+            <linearGradient id="waterGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#c2d7ec" />
+              <stop offset="42%" stop-color="#b1c9e3" />
+              <stop offset="100%" stop-color="#9db8d5" />
+            </linearGradient>
+            <linearGradient id="ridgeFar" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#b9d2ec" />
+              <stop offset="55%" stop-color="#d8e7f7" />
+              <stop offset="100%" stop-color="#f4faff" />
+            </linearGradient>
+            <linearGradient id="ridgeMid" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#99bbe0" />
+              <stop offset="48%" stop-color="#cfe2f6" />
+              <stop offset="100%" stop-color="#ffffff" />
+            </linearGradient>
+            <linearGradient id="ridgeNear" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#7fa6d2" />
+              <stop offset="40%" stop-color="#c2d9f1" />
+              <stop offset="100%" stop-color="#fdfeff" />
+            </linearGradient>
+            <linearGradient id="waterFade" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.38" />
+              <stop offset="10%" stop-color="#ffffff" stop-opacity="0" />
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0.16" />
+            </linearGradient>
+            <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="2" />
+            </filter>
+          </defs>
+          <rect width="1440" height="648" fill="url(#skyGrad)" />
+          <rect y="640" width="1440" height="260" fill="url(#waterGrad)" />
+
+          <!-- 远山：淡灰蓝，带雾 -->
+          <path
+            d="M0 640 L0 606 C60 600 96 612 150 604 C210 596 244 578 300 578 C360 578 392 600 440 608 C500 618 540 592 600 588 C660 584 700 606 760 610 C820 614 860 590 920 586 C980 582 1020 604 1080 608 C1140 612 1180 594 1240 590 C1300 586 1340 602 1440 598 L1440 640 Z"
+            fill="url(#ridgeFar)"
+            opacity="0.85"
+            filter="url(#soft)"
+          />
+
+          <!-- 主山脊：清晰峰顶 + 雪面 -->
+          <path
+            d="M0 640 L0 618 L54 612 L96 596 L140 610 L188 586 L232 604 L286 566 L330 598 L376 588 L418 610 L470 600 L516 620 L560 616 L604 592 L648 612 L700 606 L748 578 L792 604 L842 596 L890 616 L936 608 L982 584 L1026 606 L1074 598 L1120 578 L1168 602 L1216 592 L1268 610 L1318 602 L1368 614 L1440 606 L1440 640 Z"
+            fill="url(#ridgeMid)"
+          />
+          <!-- 峰顶受光高光 -->
+          <path
+            d="M0 618 L54 612 L96 596 L140 610 L188 586 L232 604 L286 566 L330 598 L376 588 L418 610 L470 600 L516 620"
+            fill="none"
+            stroke="#ffffff"
+            stroke-width="2.5"
+            stroke-linejoin="round"
+            opacity="0.9"
+          />
+
+          <!-- 近岸雪丘 -->
+          <path
+            d="M0 664 C70 648 130 662 200 654 C280 644 330 626 410 630 C500 634 560 658 650 656 C740 654 800 632 890 628 C980 624 1040 650 1130 654 C1220 658 1300 640 1440 646 L1440 690 L0 690 Z"
+            fill="url(#ridgeNear)"
+            opacity="0.35"
+          />
+
+          <!-- 水面反光条纹 -->
+          <g opacity="0.55">
+            <ellipse cx="300" cy="700" rx="220" ry="3" fill="#ffffff" opacity="0.5" />
+            <ellipse cx="1120" cy="716" rx="260" ry="3.5" fill="#ffffff" opacity="0.45" />
+            <ellipse cx="720" cy="742" rx="330" ry="4" fill="#ffffff" opacity="0.4" />
+            <ellipse cx="420" cy="792" rx="380" ry="5" fill="#ffffff" opacity="0.32" />
+            <ellipse cx="1010" cy="830" rx="400" ry="6" fill="#ffffff" opacity="0.28" />
+          </g>
+
+          <!-- 倒影（山体） -->
+          <g opacity="0.32" filter="url(#soft)" transform="translate(0,1280) scale(1,-1)">
+            <path
+              d="M0 640 L0 618 L54 612 L96 596 L140 610 L188 586 L232 604 L286 566 L330 598 L376 588 L418 610 L470 600 L516 620 L560 616 L604 592 L648 612 L700 606 L748 578 L792 604 L842 596 L890 616 L936 608 L982 584 L1026 606 L1074 598 L1120 578 L1168 602 L1216 592 L1268 610 L1318 602 L1368 614 L1440 606 L1440 640 Z"
+              fill="#ffffff"
+            />
+          </g>
+          <rect y="639" width="1440" height="280" fill="url(#waterFade)" />
+        </svg>
+        <canvas id="sceneGl" class="scene__gl"></canvas>
+        <canvas id="sceneGlR" class="scene__gl scene__gl--refl"></canvas>
+        <canvas id="scene3dCanvas" class="scene__gl scene__gl--3d"></canvas>
+      </div>
+
+      <div class="scene__inner">
+        <div class="cta">
+          <h2 class="h2">
+            <span class="mask" data-reveal><span class="line">Unlock Your</span></span>
+            <span class="mask" data-reveal
+              ><span class="line">Potential<i class="dot"></i></span
+            ></span>
+          </h2>
+          <a class="btn btn--dark cta__btn" data-reveal href="mailto:hello@founderssa.com">
+            <span>Get in Touch</span>
+            <img src="assets/img/arrow-up-white.svg" alt="" />
+          </a>
+        </div>
+
+        <footer class="footer">
+          <div>
+            <p class="footer__label">Links</p>
+            <a class="footer__link" href="#services">Insights</a>
+            <a class="footer__link" href="#contact">Contact</a>
+          </div>
+          <div>
+            <p class="footer__label">Email</p>
+            <a class="footer__link" href="mailto:hello@founderssa.com"
+              >hello@founderssa.com</a
+            >
+          </div>
+          <div>
+            <p class="footer__label">Socials</p>
+            <div class="footer__socials">
+              <a class="footer__link" href="#top">Insta</a>
+              <a class="footer__link" href="#top">X</a>
+              <a class="footer__link" href="#top">Linkedin</a>
+            </div>
+          </div>
+          <p class="footer__legal">
+            © 2026 FoundersSearchAdvisors. All rights reserved
+          </p>
+        </footer>
+      </div>
+        </div>
+      </div>
+    </section>
+
+    <script src="js/sphere.js"></script>
+    <script src="js/main.js"></script>
+    <script type="module" src="js/hero3d.js"></script>
+    <script type="module" src="js/scene3d.js"></script>
+  </body>
+</html>
