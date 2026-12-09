@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Fluid Metal Orb — three.js</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { width:100%; height:100%; overflow:hidden; background:#05060a; }
+  canvas { display:block; }
+  #hint {
+    position:fixed; left:50%; bottom:22px; transform:translateX(-50%);
+    color:rgba(255,255,255,.4); font:12px/1.6 system-ui,sans-serif;
+    letter-spacing:2px; pointer-events:none; user-select:none;
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+    "lil-gui": "https://cdn.jsdelivr.net/npm/lil-gui@0.19.2/dist/lil-gui.esm.js"
+  }
+}
+</script>
+</head>
+<body>
+<div id="hint">拖拽旋转 · 滚轮缩放 · 右上角面板实时调材质</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import GUI from 'lil-gui';
+
+// ---------- 基础 ----------
+const renderer = new THREE.WebGLRenderer({ antialias:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x05060a);
+
+const camera = new THREE.PerspectiveCamera(42, innerWidth/innerHeight, 0.1, 100);
+camera.position.set(0, 0, 4.4);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.minDistance = 2.2;
+controls.maxDistance = 9;
+controls.autoRotate = true;
+controls.autoRotateSpeed = 0.6;
+
+// ---------- 程序化环境贴图（彩色光带，给金属反射用） ----------
+function makeEnvTexture() {
+  const c = document.createElement('canvas');
+  c.width = 1024; c.height = 512;
+  const ctx = c.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 0, 512);
+  g.addColorStop(0, '#10131f'); g.addColorStop(1, '#020206');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 1024, 512);
+  const blob = (x, y, r, color) => {
+    const rg = ctx.createRadialGradient(x, y, 0, x, y, r);
+    rg.addColorStop(0, color); rg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = rg; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+  };
+  blob(210, 170, 280, '#00d9ff');
+  blob(720, 130, 240, '#ff2e93');
+  blob(880, 370, 220, '#ff9a3c');
+  blob(430, 400, 260, '#6a4bff');
+  blob(540, 70, 200, '#ffffff');
+  const tex = new THREE.CanvasTexture(c);
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+const pmrem = new THREE.PMREMGenerator(renderer);
+const envRT = pmrem.fromEquirectangular(makeEnvTexture());
+scene.environment = envRT.texture;
+
+// ---------- 球体：顶点位移 + 法线重算 ----------
+const params = {
+  color: '#c8d4ff',
+  metalness: 1.0,
+  roughness: 0.06,
+  clearcoat: 1.0,
+  clearcoatRoughness: 0.08,
+  envIntensity: 1.5,
+  amp: 0.22,       // 起伏幅度
+  freq: 2.4,       // 噪声频率
+  speed: 0.55,     // 流动速度
+  bloom: 0.55,
+  exposure: 1.15,
+  wireframe: false
+};
+
+const NOISE = /* glsl */`
+vec3 mod289(vec3 x){return x-floor(x*(1.0/289.0))*289.0;}
+vec4 mod289(vec4 x){return x-floor(x*(1.0/289.0))*289.0;}
+vec4 permute(vec4 x){return mod289(((x*34.0)+1.0)*x);}
+vec4 taylorInvSqrt(vec4 r){return 1.79284291400159-0.85373472095314*r;}
+float snoise(vec3 v){
+  const vec2 C=vec2(1.0/6.0,1.0/3.0); const vec4 D=vec4(0.0,0.5,1.0,2.0);
+  vec3 i=floor(v+dot(v,C.yyy)); vec3 x0=v-i+dot(i,C.xxx);
+  vec3 g=step(x0.yzx,x0.xyz); vec3 l=1.0-g;
+  vec3 i1=min(g.xyz,l.zxy); vec3 i2=max(g.xyz,l.zxy);
+  vec3 x1=x0-i1+C.xxx; vec3 x2=x0-i2+C.yyy; vec3 x3=x0-D.yyy;
+  i=mod289(i);
+  vec4 p=permute(permute(permute(i.z+vec4(0.0,i1.z,i2.z,1.0))+i.y+vec4(0.0,i1.y,i2.y,1.0))+i.x+vec4(0.0,i1.x,i2.x,1.0));
+  float n_=0.142857142857; vec3 ns=n_*D.wyz-D.xzx;
+  vec4 j=p-49.0*floor(p*ns.z*ns.z); vec4 x_=floor(j*ns.z); vec4 y_=floor(j-7.0*x_);
+  vec4 x=x_*ns.x+ns.yyyy; vec4 y=y_*ns.x+ns.yyyy; vec4 h=1.0-abs(x)-abs(y);
+  vec4 b0=vec4(x.xy,y.xy); vec4 b1=vec4(x.zw,y.zw);
+  vec4 s0=floor(b0)*2.0+1.0; vec4 s1=floor(b1)*2.0+1.0; vec4 sh=-step(h,vec4(0.0));
+  vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy; vec4 a1=b1.xzyw+s1.xzyw*sh.zzww;
+  vec3 p0=vec3(a0.xy,h.x); vec3 p1=vec3(a0.zw,h.y); vec3 p2=vec3(a1.xy,h.z); vec3 p3=vec3(a1.zw,h.w);
+  vec4 norm=taylorInvSqrt(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3)));
+  p0*=norm.x; p1*=norm.y; p2*=norm.z; p3*=norm.w;
+  vec4 m=max(0.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.0); m=m*m;
+  return 42.0*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));
+}
+float fbm(vec3 p){
+  float v=0.0, a=0.5;
+  for(int i=0;i<4;i++){ v+=a*snoise(p); p*=2.02; a*=0.5; }
+  return v;
+}
+float dispAt(vec3 pos){
+  vec3 q=normalize(pos); float t=uTime;
+  float n = fbm(q*uFreq + vec3(t, t*0.7, -t*0.5));
+  float n2= snoise(q*6.0 - vec3(t*1.3));
+  return (n*0.8 + n2*0.2) * uAmp;
+}
+`;
+
+const mat = new THREE.MeshPhysicalMaterial({
+  color: new THREE.Color(params.color),
+  metalness: params.metalness,
+  roughness: params.roughness,
+  clearcoat: params.clearcoat,
+  clearcoatRoughness: params.clearcoatRoughness,
+  envMapIntensity: params.envIntensity,
+  side: THREE.FrontSide
+});
+
+let shaderRef = null;
+mat.onBeforeCompile = (shader) => {
+  shaderRef = shader;
+  shader.uniforms.uTime  = { value: 0 };
+  shader.uniforms.uAmp   = { value: params.amp };
+  shader.uniforms.uFreq  = { value: params.freq };
+  shader.vertexShader = 'uniform float uTime; uniform float uAmp; uniform float uFreq;\n' + shader.vertexShader;
+  shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\n' + NOISE);
+  shader.vertexShader = shader.vertexShader.replace('#include <beginnormal_vertex>', /* glsl */`
+    vec3 dPos = position + normal * dispAt(position);
+    vec3 t1 = normalize(cross(normal, vec3(0.0,1.0,0.0)) + vec3(1e-4));
+    vec3 t2 = normalize(cross(normal, t1));
+    float eps = 0.035;
+    vec3 pa = position + t1*eps; vec3 da = pa + normalize(pa)*dispAt(pa);
+    vec3 pb = position + t2*eps; vec3 db = pb + normalize(pb)*dispAt(pb);
+    vec3 objectNormal = normalize(cross(da - dPos, db - dPos));
+  `);
+  shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = dPos;');
+};
+mat.customProgramCacheKey = () => 'fluid-orb-v1';
+
+const geo = new THREE.IcosahedronGeometry(1, 48);
+const orb = new THREE.Mesh(geo, mat);
+scene.add(orb);
+
+// 环境光补一点，让暗部不死黑
+scene.add(new THREE.AmbientLight(0xffffff, 0.15));
+
+// ---------- 后期：Bloom ----------
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloomPass = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), params.bloom, 0.5, 0.82);
+composer.addPass(bloomPass);
+composer.addPass(new OutputPass());
+
+// ---------- GUI ----------
+const gui = new GUI({ title: '材质调试面板' });
+const f1 = gui.addFolder('材质');
+f1.addColor(params, 'color').onChange(v => mat.color.set(v));
+f1.add(params, 'metalness', 0, 1, 0.01).onChange(v => mat.metalness = v);
+f1.add(params, 'roughness', 0, 1, 0.01).onChange(v => mat.roughness = v);
+f1.add(params, 'clearcoat', 0, 1, 0.01).onChange(v => mat.clearcoat = v);
+f1.add(params, 'clearcoatRoughness', 0, 1, 0.01).onChange(v => mat.clearcoatRoughness = v);
+f1.add(params, 'envIntensity', 0, 3, 0.05).onChange(v => mat.envMapIntensity = v);
+f1.add(params, 'wireframe').onChange(v => mat.wireframe = v);
+const f2 = gui.addFolder('形变 / 动画');
+f2.add(params, 'amp', 0, 0.6, 0.01);
+f2.add(params, 'freq', 0.5, 6, 0.1);
+f2.add(params, 'speed', 0, 2, 0.05);
+const f3 = gui.addFolder('渲染');
+f3.add(params, 'exposure', 0.2, 2.5, 0.05).onChange(v => renderer.toneMappingExposure = v);
+f3.add(params, 'bloom', 0, 1.5, 0.05).onChange(v => bloomPass.strength = v);
+
+// ---------- 循环 ----------
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const t = clock.getElapsedTime();
+  if (shaderRef) {
+    shaderRef.uniforms.uTime.value = t * params.speed;
+    shaderRef.uniforms.uAmp.value = params.amp;
+    shaderRef.uniforms.uFreq.value = params.freq;
+  }
+  orb.rotation.y = t * 0.08;
+  controls.update();
+  composer.render();
+}
+animate();
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+  composer.setSize(innerWidth, innerHeight);
+});
+</script>
+</body>
+</html>
