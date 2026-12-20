@@ -339,6 +339,82 @@
   var metrics = {};
   var mouse = { x: 0, y: 0, tx: 0, ty: 0 };
 
+  /* ---------------- custom vertical scrollbar ---------------- */
+  var scrollbarEl = $("#scrollbar");
+  var scrollbarThumb = $("#scrollbarThumb");
+  var scrollDrag = null; // { startY, startScroll }
+
+  // 真实可滚动上限统一用 scrollingElement 的 scrollHeight - clientHeight，
+  // 不用 innerHeight（移动端可视视口与布局视口不等时会导致滑块到底仍差一截）
+  function scrollMax() {
+    var se = document.scrollingElement || document.documentElement;
+    return Math.max(0, se.scrollHeight - se.clientHeight);
+  }
+
+  function updateScrollbar() {
+    if (!scrollbarEl || !scrollbarThumb) return;
+    var se = document.scrollingElement || document.documentElement;
+    var max = scrollMax();
+    var trackH = scrollbarEl.clientHeight - 8; // 减去上下 padding
+    var sy = window.scrollY || window.pageYOffset || 0;
+    var thumbH = Math.max(
+      36,
+      max > 0 ? (se.clientHeight / se.scrollHeight) * trackH : trackH
+    );
+    var travel = Math.max(0, trackH - thumbH);
+    // clamp 保证页面到底时滑块精确贴底，不会留一段空滚
+    var y = max > 0 ? clamp(sy / max, 0, 1) * travel : 0;
+    scrollbarThumb.style.height = thumbH.toFixed(1) + "px";
+    scrollbarThumb.style.transform = "translateY(" + y.toFixed(1) + "px)";
+  }
+
+  function initScrollbar() {
+    if (!scrollbarEl || !scrollbarThumb) return;
+
+    function scrollFromPointer(clientY) {
+      var se = document.scrollingElement || document.documentElement;
+      var max = scrollMax();
+      if (max <= 0) return;
+      var rect = scrollbarEl.getBoundingClientRect();
+      var trackH = scrollbarEl.clientHeight - 8;
+      var thumbH = Math.max(36, (se.clientHeight / se.scrollHeight) * trackH);
+      var travel = Math.max(0, trackH - thumbH);
+      var t = clamp((clientY - rect.top - 4 - thumbH / 2) / travel, 0, 1);
+      window.scrollTo({ top: t * max, behavior: "auto" });
+    }
+
+    scrollbarThumb.addEventListener("pointerdown", function (e) {
+      e.preventDefault();
+      scrollDrag = {
+        pointerId: e.pointerId,
+        grabOffset: e.clientY - scrollbarThumb.getBoundingClientRect().top,
+      };
+      scrollbarThumb.setPointerCapture(e.pointerId);
+    });
+    scrollbarThumb.addEventListener("pointermove", function (e) {
+      if (!scrollDrag || e.pointerId !== scrollDrag.pointerId) return;
+      var max = scrollMax();
+      if (max <= 0) return;
+      var rect = scrollbarEl.getBoundingClientRect();
+      var trackH = scrollbarEl.clientHeight - 8;
+      var thumbH = scrollbarThumb.getBoundingClientRect().height;
+      var travel = Math.max(0, trackH - thumbH);
+      var y = clamp(e.clientY - rect.top - 4 - scrollDrag.grabOffset, 0, travel);
+      window.scrollTo({ top: (travel > 0 ? y / travel : 0) * max, behavior: "auto" });
+    });
+    function endDrag(e) {
+      if (scrollDrag && e.pointerId === scrollDrag.pointerId) scrollDrag = null;
+    }
+    scrollbarThumb.addEventListener("pointerup", endDrag);
+    scrollbarThumb.addEventListener("pointercancel", endDrag);
+
+    // 点击轨道跳转到对应位置
+    scrollbarEl.addEventListener("pointerdown", function (e) {
+      if (e.target === scrollbarThumb) return;
+      scrollFromPointer(e.clientY);
+    });
+  }
+
   function measure() {
     var vh = window.innerHeight;
     var sy = window.scrollY || window.pageYOffset;
@@ -357,6 +433,7 @@
       ? Math.max(1, sceneSection.offsetHeight - vh)
       : 1;
     metrics.scroll = sy;
+    updateScrollbar();
   }
 
   window.addEventListener("resize", measure);
@@ -543,6 +620,13 @@
     }
   }
 
+  // 球「弹出」速率限制：滚动映射出的目标进度不再直接生效，
+  // 而是按固定速率缓慢逼近，让球以恒定慢速升出水面（弹出速度再慢 10 倍）
+  var riseAnim = 0;
+  var lastRiseNow = 0;
+  var sceneEntered = false; // 是否已进入末页（末页一屏无行程，靠它触发升起）
+  var RISE_RATE = 0.32; // rise/秒，约 3.1 秒完成一次完整升起
+
   function renderScene(now) {
     var s3 = ensureScene3D();
     if (!s3 && !sceneSphere) return;
@@ -555,26 +639,21 @@
 
     var vw = metrics.vw;
     var vh = metrics.vh;
-    // 末页总进度：sticky 舞台钉住期间 0 → 1
-    var p = clamp((metrics.scroll - metrics.sceneTop) / metrics.sceneRange, 0, 1);
 
-    // ① 小方窗放大铺满：0 → 0.42
-    var open = smooth(map(p, 0, 0.42));
-    var boxW = Math.min(360, vw * 0.34);
-    var boxH = Math.min(470, vh * 0.62);
-    var worldW = boxW + (vw - boxW) * open;
-    var worldH = boxH + (vh - boxH) * open;
-    var radius = 26 * (1 - open);
-    if (sceneWorld) {
-      sceneWorld.style.width = worldW.toFixed(1) + "px";
-      sceneWorld.style.height = worldH.toFixed(1) + "px";
-      sceneWorld.style.borderRadius = radius.toFixed(1) + "px";
-      sceneWorld.style.setProperty("--scene-k", open.toFixed(4));
-    }
+    // ① 场景直接铺满视口：无矩形窗、无放大动画
+    var worldW = vw;
+    var worldH = vh;
 
-    // ② 球从水面升起 + 视角靠近（放大）：0.34 → 0.86
-    var rise = smooth(map(p, 0.34, 0.86));
-    var ballAlpha = smooth(map(p, 0.3, 0.46));
+    // ② 球从水面升起：末页一屏、无 sticky 行程，滚到末页即文档底部。
+    // 进入末页（顶部滑过视口 55%）就置目标为 1，随后由 RISE_RATE 时间轴慢速升起，
+    // 不再依赖滚动距离——这样滚轮到底与画面定格完全同步，不会空滚。
+    if (rect.top < vh * 0.55) sceneEntered = true;
+    var riseTarget = sceneEntered ? 1 : 0;
+    var dt = lastRiseNow ? Math.min(0.5, (now - lastRiseNow) / 1000) : 0;
+    lastRiseNow = now;
+    riseAnim += clamp(riseTarget - riseAnim, -RISE_RATE * dt, RISE_RATE * dt);
+    var rise = riseAnim;
+    var ballAlpha = smooth(map(riseAnim, 0, 0.05));
 
     if (s3) {
       // 真实 3D 场景：山 / 冰晶球 / 镜面湖水 / 倒影 全部由 WebGL 渲染
@@ -597,7 +676,7 @@
         time: reduceMotion ? 0 : now / 1000, seed: 5.1,
       });
       if (sceneRefl) {
-        var emerge = smooth(map(p, 0.5, 0.72));
+        var emerge = smooth(map(rise, 0.15, 0.7));
         sceneRefl.draw({
           cx: cx, cy: seaTop - cy, r: r * (1 - 0.08 * emerge),
           alpha: ballAlpha * emerge * 0.85,
@@ -606,9 +685,9 @@
       }
     }
 
-    // ③ 四周文字依次浮现：标题 0.55 → 0.74，页脚 0.64 → 0.84
-    var ctaA = smooth(map(p, 0.55, 0.74));
-    var footA = smooth(map(p, 0.64, 0.84));
+    // ③ 四周文字依次浮现：跟随球升起的进度，球升到位时文字也出现完整
+    var ctaA = smooth(map(rise, 0.20, 0.62));
+    var footA = smooth(map(rise, 0.42, 0.88));
     if (sceneCta) {
       sceneCta.style.opacity = String(ctaA);
       sceneCta.style.transform = "translate3d(0," + ((1 - ctaA) * 46).toFixed(1) + "px,0)";
@@ -650,6 +729,7 @@
     renderDiff();
     renderQuote();
     renderScene(now);
+    updateScrollbar();
 
     requestAnimationFrame(frame);
   }
@@ -658,6 +738,7 @@
     document.fonts.ready.then(measure);
   }
 
+  initScrollbar();
   measure();
   window.addEventListener("load", measure);
   requestAnimationFrame(frame);

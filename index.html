@@ -1,18 +1,18 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Founders Search Advisors</title>
+    <title>赵珂 / 产品设计师</title>
     <meta name="theme-color" content="#dbe5f3" />
     <meta
       name="description"
-      content="Supporting founders, building the next revolutionary science and technology."
+      content="助力创始人，构建下一代革命性科学与科技公司。"
     />
-    <meta property="og:title" content="Founders Search Advisors" />
+    <meta property="og:title" content="创始者寻访顾问" />
     <meta
       property="og:description"
-      content="Supporting founders, building the next revolutionary science and technology."
+      content="助力创始人，构建下一代革命性科学与科技公司。"
     />
     <meta property="og:type" content="website" />
     <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
@@ -24,16 +24,101 @@
       crossorigin
     />
     <link rel="stylesheet" href="css/style.css" />
-    <!-- 与 pro 主页面使用同一版本的 Three.js -->
+    <!-- Three.js 本地化：避免本地浏览器因 CDN 缓慢而回退到素白 2D 球 -->
     <script type="importmap">
       {
         "imports": {
-          "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+          "three": "./js/vendor/three.module.js",
+          "three/addons/": "./js/vendor/addons/"
         }
       }
     </script>
-  </head>
+  <style>
+      .topbar {
+        width: 100%; box-sizing: border-box; justify-content: space-between;
+        padding: clamp(20px,2.08vw,40px);
+        font: 400 clamp(13px,1.1vw,21px)/1.4 "Microsoft YaHei",sans-serif;
+        color: #252525;
+      }
+      .topbar nav { display:flex; gap:clamp(18px,2vw,34px) }
+      .topbar a { color:inherit; text-decoration:none }
+      .topbar a:hover { color:#2874ff }
+      #hero .hero__title {
+        position:absolute; top:46.8%; left:50%; width:77.45%;
+        margin:0; font-size:0; color:#08183f;
+        transform:translate(-50%,calc(-50% + var(--hero-shift,0px)));
+      }
+      #hero .hero__title :is(.mask,.line,svg) { display:block; width:100%; height:auto; padding:0 }
+      @media(max-width:700px) { #hero .hero__title { width:91% } }
+      #hero .hero__foot {
+        inset:auto clamp(20px,2.08vw,40px) clamp(20px,2.08vw,40px);
+        flex-direction:row; align-items:center; gap:16px;
+      }
+      .hero__more {
+        display:inline-flex; align-items:center; justify-content:center; gap:.5em;
+        background:#06163d; color:white; border-radius:.5em; text-decoration:none;
+        font:400 clamp(16px,1.25vw,24px)/1.25 Manrope,"Microsoft YaHei",sans-serif;
+        padding:.65em 1.25em; min-height:44px; white-space:nowrap;
+      }
+      .hero__more:hover { background:#16336b }
+      @media(max-width:560px) {
+        #hero .hero__foot { flex-direction:column; align-items:stretch }
+        .hero__more { align-self:flex-end }
+      }
+      #hero .hero__lede {
+        position:relative; max-width:none; padding:0;
+        font:400 clamp(14px,1.25vw,24px)/1.45 Manrope,"Microsoft YaHei",sans-serif;
+        letter-spacing:0; color:#252525;
+      }
+
+      @media(max-width:700px) {
+        #hero .hero__title { width:92% }
+
+        .topbar { font-size:12px } .topbar nav { gap:2.4vw }
+      }
+          #contact .scene__inner {
+        height:100dvh; padding:20.5dvh 3.35vw 2.3dvh;
+        color:#09193e; font:400 clamp(16px,1.5vw,32px)/1.4 Manrope,"Microsoft YaHei",sans-serif;
+      }
+      #contact .cta, #contact .footer {
+        display:grid; grid-template-columns:37.5% 38% 24.5%; margin:0; padding:0; gap:0;
+      }
+      #contact h2 { font:300 min(4.85vw,9.6dvh)/1.1 "Microsoft YaHei Light","PingFang SC",sans-serif; letter-spacing:0 }
+      #contact i { display:inline-block; width:.32em; height:.32em; border-radius:50%; background:#506fbe; margin-left:.16em; vertical-align:.06em }
+      #contact .availability { grid-column:3; padding-top:.26em }
+      #contact .availability i { width:.62em; height:.62em; margin:0 .4em 0 0; vertical-align:.08em }
+      #contact strong { display:block; font-size:1.72em; font-weight:400; margin:.11em 0 .26em }
+      #contact .resume { background:#07183f; color:white; font:inherit; font-size:.8em; border:0; border-radius:.3em; padding:.62em 1.55em; margin-top:4.4dvh; cursor:not-allowed }
+      #contact small { font-size:.55em; margin-left:1em; color:#435779 }
+      #contact .footer { font-size:1.12em; row-gap:6.5dvh }
+      #contact h3 { color:#405fa3; font:500 .74em/1.4 "Microsoft YaHei",sans-serif; margin:0 0 .5em }
+      #contact .footer :is(nav,div)>div { display:flex; align-items:center; gap:.7em; white-space:nowrap }
+      #contact .footer nav>div { gap:1.05em }
+      #contact .footer p { grid-column:1/-1; font-size:.65em }
+      #contact .footer button { position:relative; width:1.35em; height:1.4em; font:inherit; color:inherit; border:none; background:none; cursor:pointer }
+      #contact .footer button::before,#contact .footer button::after { content:""; position:absolute; left:30%; top:19%; width:.63em; height:.63em; border:.09em solid; border-radius:.1em }
+      #contact .footer button::after { transform:translate(-.22em,.22em); background:#d5e1ef }
+      #contact .footer :is(button,a):hover { color:#345fce }
+      #contact output { position:absolute; bottom:0; right:0; font-size:.7em }
+      @media(max-width:820px) {
+        #contact .scene__inner { padding:12dvh 5vw 2dvh; font-size:clamp(13px,2.5vw,18px) }
+        #contact .cta { grid-template-columns:58% 42% }
+        #contact .availability { grid-column:2; justify-self:end }
+        #contact strong { font-size:1.4em }
+        #contact h2 { font-size:min(8vw,8dvh) }
+        #contact small { display:block; margin:.4em 0; font-size:11px }
+        #contact .resume { margin-top:2dvh; font-size:13px }
+        #contact .footer { grid-template-columns:1fr; gap:1.3dvh; font-size:1em }
+        #contact .footer>div,#contact .footer nav { display:flex; align-items:center; gap:1em }
+        #contact h3 { margin:0; font-size:.9em }
+        #contact .footer p { font-size:12px }
+      }
+      @media(max-height:520px) {
+        #contact .scene__inner { padding-top:5dvh }
+        #contact .footer { row-gap:.5dvh }
+        #contact .resume { margin-top:1dvh }
+      }
+    </style></head>
   <body>
     <!-- ░░ Preloader ░░ -->
     <div class="loader" id="loader">
@@ -44,7 +129,7 @@
         </svg>
         <span class="loader__pct" id="loaderPct">0%</span>
       </div>
-      <p class="loader__label">Loading...</p>
+      <p class="loader__label">加载中…</p>
     </div>
 
     <!-- ░░ Fixed sky / WebGL scene ░░ -->
@@ -61,50 +146,32 @@
 
     <!-- ░░ Brand mark ░░ -->
     <header class="topbar">
-      <a class="brand" href="#top" aria-label="Founders Search Advisors — back to top">
-        <span>Founders</span>
-        <span>Search</span>
-        <span>Advisors<sup>TM</sup></span>
-      </a>
+      <a href="#top">赵珂 / 产品设计师</a>
+      <nav aria-label="页面导航">
+        <a href="#services">作品</a>
+        <a href="#about">关于我</a>
+        <a href="#contact">联系我 ↗</a>
+      </nav>
     </header>
 
-    <nav class="sitenav" aria-label="Sections">
-      <details>
-        <summary>Menu</summary>
-        <ul>
-          <li><a href="#services">Services</a></li>
-          <li><a href="#about">About</a></li>
-          <li><a href="#stats">Resources</a></li>
-          <li><a href="#contact">Join</a></li>
-        </ul>
-      </details>
-    </nav>
-
     <main id="top">
-      <!-- ░░ Hero ░░ -->
       <section class="hero" id="hero">
-        <h1 class="hero__title" aria-label="Founders Search Advisors">
-          <span class="mask"><span class="line">Founders</span></span>
-          <span class="mask mask--2"><span class="line">Search</span></span>
-          <span class="mask mask--3"
-            ><span class="line">Advisors<i class="dot"></i></span
-          ></span>
+        <h1 class="hero__title" aria-label="产品 × 设计 × AI">
+          <span class="mask"><span class="line">
+            <svg viewBox="0 0 1374 176" fill="none" stroke="currentColor" stroke-width="8" aria-hidden="true">
+              <path d="M79 5l12 22M16 30h142M48 39l15 26M126 39l-17 34M164 74H22v18q0 45-18 73
+                M216 14h88v49h-88zM188 165V93h56v71M188 152h56M274 167V93h60v72M274 152h60"/>
+              <path stroke="#4071ed" stroke-width="5" d="M436 69l41 41m0-41-41 41M1042 69l41 41m0-41-41 41"/>
+              <path d="M587 9l26 27M567 63h32v90l27-20M627 75q29-16 29-49V13h47v42q0 8 8 8h23
+                M633 88h86q-24 56-94 77M646 89q22 58 89 76
+                M782 9l28 27M760 63h35v90l31-20M822 69h108M876 5v164"/>
+              <path stroke-width="9" d="M1180 165l66-151h4l66 151M1205 109h86M1360 11v154"/>
+            </svg>
+          </span></span>
         </h1>
-
         <div class="hero__foot">
-          <p class="hero__lede">
-            <i class="dot" aria-hidden="true"></i>Supporting founders, building
-            the next revolutionary science and technology.
-          </p>
-          <div class="hero__actions">
-            <a class="btn btn--dark" href="#contact">
-              <span>Get in Touch</span>
-              <img src="assets/img/arrow-up-white.svg" alt="" />
-            </a>
-            <a class="btn btn--ghost" href="#about" data-scroll>
-              <span>Learn More</span>
-            </a>
-          </div>
+          <p class="hero__lede">从 0 到 1 独立构建产品的能力，<br>拥有丰富的体验设计与 Vibe Coding 实践经验。</p>
+          <a class="hero__more" href="#about">查看更多 <span aria-hidden="true">↓</span></a>
         </div>
       </section>
 
@@ -114,26 +181,22 @@
           <div class="intro__head">
             <h2 class="h2">
               <span class="mask" data-reveal
-                ><span class="line">Executive Search</span></span
+                ><span class="line">专为初创企业</span></span
               >
               <span class="mask" data-reveal
-                ><span class="line">for Startups<i class="dot"></i></span
+                ><span class="line">打造高管寻访<i class="dot"></i></span
               ></span>
             </h2>
             <p class="intro__copy" data-reveal>
-              Founders Search was built with the Founder in mind. We specialize
-              exclusively in early-stage organizations. As a team of experienced
-              professionals from the world of headhunting, venture capital and
-              across multiple industries, we leverage our deep understanding of
-              the unique challenges and opportunities startups face.
+              创始者寻访顾问以创始人需求为核心，专注服务早期阶段企业。我们的团队来自猎头、风险投资及多个行业，深谙初创公司面临的独特挑战与机遇，并以此为依托提供专业支持。
             </p>
           </div>
 
-          <ul class="disciplines" id="disciplines" aria-label="Focus areas">
-            <li>Biotech</li>
-            <li>Healthcare</li>
-            <li>Technology</li>
-            <li>Fintech</li>
+          <ul class="disciplines" id="disciplines" aria-label="关注领域">
+            <li>生物科技</li>
+            <li>医疗健康</li>
+            <li>科技</li>
+            <li>金融科技</li>
           </ul>
         </div>
       </section>
@@ -143,51 +206,45 @@
         <div class="offer__sticky">
           <div class="offer__head">
             <h2 class="h2">
-              <span class="mask" data-reveal><span class="line">What We</span></span>
+              <span class="mask" data-reveal><span class="line">我们提供</span></span>
               <span class="mask" data-reveal
-                ><span class="line">Offer<i class="dot"></i></span
+                ><span class="line">哪些服务<i class="dot"></i></span
               ></span>
             </h2>
             <div class="offer__aside" data-reveal>
               <p>
-                At Founders Search we specialise in connecting early stage
-                sciences and technology start ups with Top Tier Talent. Our
-                Innovative Approach combines traditional headhunting with cutting
-                edge technology.
+                创始者寻访顾问专注于连接早期科学与科技初创企业与顶尖人才。我们将传统猎头经验与前沿技术结合，形成独特的寻访方法。
               </p>
               <div class="offer__actions">
                 <a class="btn btn--dark" href="#contact">
-                  <span>Get in Touch</span>
+                  <span>联系我们</span>
                   <img src="assets/img/arrow-up-white.svg" alt="" />
                 </a>
-                <a class="link-quiet" href="#services">View Services</a>
+                <a class="link-quiet" href="#services">查看服务</a>
               </div>
             </div>
           </div>
 
-          <div class="deck" aria-label="Services">
+          <div class="deck" aria-label="服务">
             <article class="card">
-              <img class="card__tag" src="assets/img/service-01.png" alt="Service 01" />
-              <h3 class="card__title">Executive<br />Search</h3>
+              <img class="card__tag" src="assets/img/service-01.png" alt="服务一" />
+              <h3 class="card__title">高管<br />寻访</h3>
               <p class="card__text">
-                Permanent searches for founders, leadership teams and the
-                critical technical roles that shape an early-stage company.
+                为创始人、领导团队以及决定早期公司走向的关键技术岗位提供长期寻访服务。
               </p>
             </article>
             <article class="card">
-              <img class="card__tag" src="assets/img/service-02.png" alt="Service 02" />
-              <h3 class="card__title">Interim<br />Talent</h3>
+              <img class="card__tag" src="assets/img/service-02.png" alt="服务二" />
+              <h3 class="card__title">临时<br />人才</h3>
               <p class="card__text">
-                Fractional and interim operators who bridge the gap while you
-                scale — placed in weeks, not quarters.
+                在企业扩张阶段提供兼职与临时运营人才，数周内到位，而不是数季度。
               </p>
             </article>
             <article class="card">
-              <img class="card__tag" src="assets/img/service-03.png" alt="Service 03" />
-              <h3 class="card__title">Talent<br />Intelligence</h3>
+              <img class="card__tag" src="assets/img/service-03.png" alt="服务三" />
+              <h3 class="card__title">人才<br />洞察</h3>
               <p class="card__text">
-                Market maps, compensation benchmarks and pipeline insight so you
-                can hire with conviction.
+                提供人才地图、薪酬基准与候选人管道洞察，让你更有把握地做出招聘决策。
               </p>
             </article>
           </div>
@@ -200,10 +257,10 @@
           <div class="diff__title">
             <h2 class="h2">
               <span class="mask" data-reveal
-                ><span class="line">We Are Built</span></span
+                ><span class="line">我们的不同</span></span
               >
               <span class="mask" data-reveal
-                ><span class="line">Different<i class="dot"></i></span
+                ><span class="line">源自基因<i class="dot"></i></span
               ></span>
             </h2>
           </div>
@@ -213,35 +270,27 @@
               <article class="diff__item">
                 <span class="diff__num">01</span>
                 <div>
-                  <h3 class="h3">Why Founders<br />Choose Us</h3>
+                  <h3 class="h3">创始人<br />为何选择我们</h3>
                   <p>
-                    We know the startup grind because we’ve lived it. We bring
-                    real startup experience, deep networks, and a model that
-                    works with your stage and budget.
+                    我们亲历过创业的艰难，因此真正理解初创企业。我们带来真实的创业经验、深厚的人脉网络，以及适配你当前阶段与预算的服务模式。
                   </p>
                 </div>
               </article>
               <article class="diff__item">
                 <span class="diff__num">02</span>
                 <div>
-                  <h3 class="h3">What Makes<br />Us Different</h3>
+                  <h3 class="h3">我们的<br />独特之处</h3>
                   <p>
-                    We are more than recruiters - we are partners. Our approach
-                    blends classic headhunting with proprietary tools and deep
-                    biotech + tech networks. We offer flexible pricing, often
-                    accepting equity to reduce upfront cost and align on success.
+                    我们不只是招聘顾问，更是长期伙伴。方法融合经典猎头、自有工具与深厚的生物科技及科技人脉。我们提供灵活定价，也常以股权形式降低前期成本，与你的成功保持一致。
                   </p>
                 </div>
               </article>
               <article class="diff__item">
                 <span class="diff__num">03</span>
                 <div>
-                  <h3 class="h3">Reinventing<br />Executive Search</h3>
+                  <h3 class="h3">重新定义<br />高管寻访</h3>
                   <p>
-                    Traditional search is too slow, expensive, and outdated for
-                    startups. We use smart tools, lean methods, and deep networks
-                    to move faster. Our model reduces cost—and we often take
-                    equity to align on success.
+                    传统寻访对初创企业来说太慢、太贵、也太陈旧。我们用智能工具、精益方法和深厚人脉加速推进，降低成本，并通过股权合作与你的长期成功绑定。
                   </p>
                 </div>
               </article>
@@ -255,26 +304,24 @@
         <div class="team__head">
           <h2 class="h2">
             <span class="mask" data-reveal
-              ><span class="line">Founding</span></span
+              ><span class="line">创始</span></span
             >
             <span class="mask" data-reveal
-              ><span class="line">Team<i class="dot"></i></span></span
+              ><span class="line">团队<i class="dot"></i></span></span
             >
           </h2>
           <p class="team__copy" data-reveal>
-            Our team is made up of professionals from venture capital, executive
-            search and industry. We are dedicated to helping change the world for
-            the good.
+            我们的团队来自风险投资、高管寻访与产业一线。我们致力于以专业力量推动积极改变。
           </p>
         </div>
 
         <div class="team__grid">
           <article class="person" tabindex="0">
             <div class="person__photo">
-              <img src="assets/img/garri.webp" alt="Garri Zmudze" loading="lazy" />
+              <img src="assets/img/garri.webp" alt="加里·兹穆泽" loading="lazy" />
             </div>
             <div class="person__bar">
-              <h3 class="person__name">Garri<br />Zmudze</h3>
+              <h3 class="person__name">加里·<br />兹穆泽</h3>
               <img
                 class="person__arrow"
                 src="assets/img/arrow-up-dark.svg"
@@ -283,20 +330,16 @@
               />
             </div>
             <p class="person__bio">
-              Garri is a distinguished authority in transformative technologies.
-              He is a co-founding partner of LongeVC, a venture capital firm that
-              backs early-stage biotech and longevity-driven founders who are
-              making a significant impact globally. As well as an investor in
-              technology &amp; crypto.
+              加里是变革性技术领域的权威人士，也是风险投资机构 LongeVC 的联合创始合伙人。该机构投资早期生物科技与长寿科技创始人，其中许多人在全球范围内产生了重要影响。他同时也是科技与加密资产领域的投资人。
             </p>
           </article>
 
           <article class="person" tabindex="0">
             <div class="person__photo">
-              <img src="assets/img/matthew.webp" alt="Matthew Toner" loading="lazy" />
+              <img src="assets/img/matthew.webp" alt="马修·托纳" loading="lazy" />
             </div>
             <div class="person__bar">
-              <h3 class="person__name">Matthew<br />Toner</h3>
+              <h3 class="person__name">马修·<br />托纳</h3>
               <img
                 class="person__arrow"
                 src="assets/img/arrow-up-dark.svg"
@@ -305,21 +348,16 @@
               />
             </div>
             <p class="person__bio">
-              Matt has 17 years of building early-stage biotech companies. He is
-              a venture partner with LongeVC an early-stage biotech venture fund.
-              He was also the CEO of LifeSci Search, an executive search firm
-              focused exclusively on early-stage biotech, as well as a Managing
-              Director of LifeSci Partners, a life sciences focused investment
-              and advisory firm.
+              马修拥有 17 年早期生物科技公司创业经验，是早期生物科技基金 LongeVC 的投资合伙人。他曾任 LifeSci Search 首席执行官，这家高管寻访机构专注服务早期生物科技企业；他也曾任 LifeSci Partners 董事总经理，该机构专注生命科学领域的投资与咨询。
             </p>
           </article>
 
           <article class="person" tabindex="0">
             <div class="person__photo">
-              <img src="assets/img/andy.webp" alt="Andy Cronin" loading="lazy" />
+              <img src="assets/img/andy.webp" alt="安迪·克罗宁" loading="lazy" />
             </div>
             <div class="person__bar">
-              <h3 class="person__name">Andy<br />Cronin</h3>
+              <h3 class="person__name">安迪·<br />克罗宁</h3>
               <img
                 class="person__arrow"
                 src="assets/img/arrow-up-dark.svg"
@@ -328,46 +366,37 @@
               />
             </div>
             <p class="person__bio">
-              Andy has over a decade of executive search experience working with
-              some of the leading financial technology firms and quant-based
-              funds in the world. He also has extensive experience building
-              early-stage companies at the intersection of technology and
-              healthcare. He was also a founder of LifeSci Search and a Managing
-              Director at LifeSci Partners.
+              安迪拥有十余年高管寻访经验，曾服务全球多家领先金融科技公司及量化基金。他在科技与医疗健康交叉领域的早期公司建设方面也有丰富经验，并曾是 LifeSci Search 创始人及 LifeSci Partners 董事总经理。
             </p>
           </article>
         </div>
       </section>
 
       <!-- ░░ Testimonial ░░ -->
-      <section class="quote" aria-label="Client testimonial">
+      <section class="quote" aria-label="客户评价">
         <p class="quote__text" id="quoteText">
-          “Working with Founder Search was a game-changer for us. We needed
-          someone who not only had the right skills but also understood the pace
-          and mindset of an early-stage startup. The entire process was fast,
-          collaborative, and surprisingly enjoyable. It felt like we had a true
-          partner in the search.”
+          “与创始者寻访顾问合作对我们而言是一次关键转变。我们需要的不只是技能匹配的人，更是理解早期创业节奏与思维方式的人。整个过程快速、协作顺畅，甚至出乎意料地愉快。我们真正感受到了一个并肩前行的伙伴。”
         </p>
-        <p class="quote__author">— John Mayer, CEO at IBM</p>
+        <p class="quote__author">— 约翰·梅耶，IBM 首席执行官</p>
       </section>
 
       <!-- ░░ Proven success ░░ -->
       <section class="stats" id="stats">
-        <h2 class="h2 stats__title" data-reveal>Proven Success<i class="dot"></i></h2>
+        <h2 class="h2 stats__title" data-reveal>实力见证<i class="dot"></i></h2>
         <ul class="stats__grid">
           <li>
-            <span class="stats__num" data-count="10" data-suffix="x">0x</span>
-            <span class="stats__label">Faster Hires</span>
+            <span class="stats__num" data-count="10" data-suffix="倍">0倍</span>
+            <span class="stats__label">招聘提速</span>
           </li>
           <li>
             <span class="stats__num" data-count="90" data-suffix="%">0%</span>
-            <span class="stats__label">Client Satisfaction</span>
+            <span class="stats__label">客户满意度</span>
           </li>
           <li>
-            <span class="stats__num" data-count="7.5" data-decimals="1" data-suffix="k"
-              >0k</span
+            <span class="stats__num" data-count="7.5" data-decimals="1" data-suffix="千"
+              >0千</span
             >
-            <span class="stats__label">Headhunted Talent</span>
+            <span class="stats__label">成功寻访人才</span>
           </li>
         </ul>
       </section>
@@ -473,50 +502,63 @@
 
       <div class="scene__inner">
         <div class="cta">
-          <h2 class="h2">
-            <span class="mask" data-reveal><span class="line">Unlock Your</span></span>
-            <span class="mask" data-reveal
-              ><span class="line">Potential<i class="dot"></i></span
-            ></span>
-          </h2>
-          <a class="btn btn--dark cta__btn" data-reveal href="mailto:hello@founderssa.com">
-            <span>Get in Touch</span>
-            <img src="assets/img/arrow-up-white.svg" alt="" />
-          </a>
+          <div>
+            <h2>感谢浏览，<br>期待相遇<i></i></h2>
+            <button class="resume" disabled title="简历暂未上传">下载简历　↗</button>
+            <small>简历暂未上传</small>
+          </div>
+          <div class="availability">
+            <p><i></i>正在寻找新机会</p>
+            <strong>产品设计师</strong>
+            深圳 · 上海
+          </div>
         </div>
-
         <footer class="footer">
+          <nav aria-label="快速导航">
+            <h3>快速导航</h3>
+            <div><a href="#about">关于我</a><a href="#services">项目目录</a><a href="#top">返回顶部 ↑</a></div>
+          </nav>
           <div>
-            <p class="footer__label">Links</p>
-            <a class="footer__link" href="#services">Insights</a>
-            <a class="footer__link" href="#contact">Contact</a>
+            <h3>电子邮箱</h3>
+            <div><span>hello@example.com</span><button aria-label="复制邮箱"></button></div>
           </div>
           <div>
-            <p class="footer__label">Email</p>
-            <a class="footer__link" href="mailto:hello@founderssa.com"
-              >hello@founderssa.com</a
-            >
+            <h3>联系电话</h3>
+            <div><span>153 0023 0630</span><button aria-label="复制电话"></button></div>
           </div>
-          <div>
-            <p class="footer__label">Socials</p>
-            <div class="footer__socials">
-              <a class="footer__link" href="#top">Insta</a>
-              <a class="footer__link" href="#top">X</a>
-              <a class="footer__link" href="#top">Linkedin</a>
-            </div>
-          </div>
-          <p class="footer__legal">
-            © 2026 FoundersSearchAdvisors. All rights reserved
-          </p>
+          <p>© 2026 赵珂</p>
+          <output aria-live="polite"></output>
         </footer>
       </div>
         </div>
       </div>
     </section>
 
+    <!-- 竖向滚动条：始终可见、可拖动 -->
+    <div class="scrollbar" id="scrollbar" aria-hidden="true">
+      <span class="scrollbar__thumb" id="scrollbarThumb"></span>
+    </div>
+
     <script src="js/sphere.js"></script>
     <script src="js/main.js"></script>
     <script type="module" src="js/hero3d.js"></script>
     <script type="module" src="js/scene3d.js"></script>
+      <script>
+      const contactStatus = document.querySelector('#contact output');
+      let statusTimer;
+      document.querySelectorAll('#contact footer button').forEach(button => {
+        button.addEventListener('click', async () => {
+          const value = button.previousElementSibling.textContent;
+          try {
+            await navigator.clipboard.writeText(value.replaceAll(' ', ''));
+            contactStatus.textContent = button.getAttribute('aria-label').slice(2) + '已复制';
+          } catch {
+            contactStatus.textContent = '请选中文字手动复制';
+          }
+          clearTimeout(statusTimer);
+          statusTimer = setTimeout(() => { contactStatus.textContent = ''; }, 2200);
+        });
+      });
+    </script>
   </body>
 </html>
